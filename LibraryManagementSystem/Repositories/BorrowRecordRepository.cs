@@ -35,6 +35,9 @@ namespace LibraryManagementSystem.Repositories
         {
             var existing = await _context.BorrowRecords.FindAsync(id);
             if (existing is null) return null;
+            
+            _context.BorrowRecords.Remove(existing);
+            await _context.SaveChangesAsync();
             return existing;
         }
 
@@ -45,26 +48,18 @@ namespace LibraryManagementSystem.Repositories
 
         public async Task<BorrowRecord?> GetByIdAsync(int id)
         {
-            var existing = await _context.BorrowRecords.FindAsync(id);
-            if (existing is null) return null;
-
-            return existing;
+            return await _context.BorrowRecords.Include(b => b.Book).Include(b => b.Member).FirstOrDefaultAsync(b => b.Id == id);
         }
 
-        public async Task<BorrowRecord?> UpdateAsync(int id, BorrowRecord borrowRecord)
+        public async Task<BorrowRecord?> UpdateAsync(BorrowRecord borrowRecord)
         {
-            var existing = await _context.BorrowRecords.FindAsync(id);
-            if (existing is null) return null;
-
-            existing.BookId = borrowRecord.BookId;
-            existing.MemberId = borrowRecord.MemberId;
-            existing.BorrowDate = borrowRecord.BorrowDate;
-            existing.ReturnDate = borrowRecord.ReturnDate;
-            existing.IsReturned = borrowRecord.IsReturned;
+            _context.BorrowRecords.Update(borrowRecord);
 
             await _context.SaveChangesAsync();
-            return existing;
+            return borrowRecord;
         }
+
+
 
     }
 }

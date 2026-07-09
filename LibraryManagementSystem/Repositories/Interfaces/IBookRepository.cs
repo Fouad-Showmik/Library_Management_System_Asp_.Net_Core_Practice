@@ -1,4 +1,5 @@
-﻿using LibraryManagementSystem.Models.Entities;
+﻿using LibraryManagementSystem.Models;
+using LibraryManagementSystem.Models.Entities;
 
 namespace LibraryManagementSystem.Repositories.Interfaces
 {

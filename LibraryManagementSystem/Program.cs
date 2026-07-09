@@ -2,6 +2,7 @@ using LibraryManagementSystem.Data;
 using LibraryManagementSystem.Extensions;
 using LibraryManagementSystem.Repositories;
 using LibraryManagementSystem.Repositories.Interfaces;
+using LibraryManagementSystem.Stratergies.LateFee;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -19,6 +20,8 @@ builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseSqlSer
 
 builder.Services.AddRepositories();
 builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(Program).Assembly));
+
+builder.Services.AddScoped<LateFeeStratergyFactory>();
 
 var app = builder.Build();
 

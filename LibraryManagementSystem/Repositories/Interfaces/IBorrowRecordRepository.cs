@@ -7,7 +7,7 @@ namespace LibraryManagementSystem.Repositories.Interfaces
         Task<List<BorrowRecord>> GetAllAsync();
         Task<BorrowRecord?> GetByIdAsync(int id);
         Task<BorrowRecord> CreateAsync(BorrowRecord borrowRecord);
-        Task<BorrowRecord?> UpdateAsync(int id, BorrowRecord borrowRecord);
+        Task<BorrowRecord?> UpdateAsync(BorrowRecord borrowRecord);
         Task<BorrowRecord?> DeleteAsync(int id);
     }
 }

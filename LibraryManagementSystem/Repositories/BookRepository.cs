@@ -1,6 +1,7 @@
 ﻿using LibraryManagementSystem.Data;
 using LibraryManagementSystem.Models.Entities;
 using LibraryManagementSystem.Repositories.Interfaces;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
 namespace LibraryManagementSystem.Repositories
@@ -34,6 +35,9 @@ namespace LibraryManagementSystem.Repositories
         {
             var existing = await _context.Books.FindAsync(id);
             if (existing is null) return null;
+
+            _context.Books.Remove(existing);
+            await _context.SaveChangesAsync();
             return existing;
         }
 
