@@ -23,6 +23,8 @@ builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(Progr
 
 builder.Services.AddScoped<LateFeeStratergyFactory>();
 
+builder.Services.AddMessaging(builder.Configuration); 
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

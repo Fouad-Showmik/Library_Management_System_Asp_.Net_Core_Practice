@@ -1,20 +1,24 @@
-﻿using LibraryManagementSystem.Models;
+﻿using LibraryManagementSystem.Events;
+using LibraryManagementSystem.Models;
 using LibraryManagementSystem.Models.Entities;
 using LibraryManagementSystem.Repositories.Interfaces;
 using LibraryManagementSystem.Stratergies.LateFee;
+using MassTransit;
 using MediatR;
 
 namespace LibraryManagementSystem.CQRS.BorrowRecords.Commands
 {
-    public class ReturnBookCommandController:IRequestHandler<ReturnBookCommand, ReturnBookResponseDto>
+    public class ReturnBookCommandHandler:IRequestHandler<ReturnBookCommand, ReturnBookResponseDto>
     {
         private readonly IBorrowRecordRepository _repository;
         private readonly LateFeeStratergyFactory _feestratergyFactory;
+        private readonly IPublishEndpoint _publishEndpoint;
 
-        public ReturnBookCommandController(IBorrowRecordRepository borrowRecordRepository, LateFeeStratergyFactory lateFeeStratergyFactory)
+        public ReturnBookCommandHandler(IBorrowRecordRepository borrowRecordRepository, LateFeeStratergyFactory lateFeeStratergyFactory, IPublishEndpoint publishEndpoint)
         {
             _repository = borrowRecordRepository;
             _feestratergyFactory = lateFeeStratergyFactory;
+            _publishEndpoint = publishEndpoint;
         }
 
         public async Task<ReturnBookResponseDto> Handle (
@@ -58,7 +62,22 @@ namespace LibraryManagementSystem.CQRS.BorrowRecords.Commands
             //updating the copies
             record.Book!.AvailableCopies++;
 
+
+            //save to db
             await _repository.UpdateAsync(record);
+
+            await _publishEndpoint.Publish(new BookReturnedEvent { 
+                BorrowRecordId = record.Id,
+                BookTitle = record.Book.Title,
+                MemberName = record.Member!.FullName,
+                MemberEmail = record.Member!.Email,
+                DaysLate = daysLate,
+                IsLate = daysLate > 0,
+                LateFee = lateFee,
+                ReturnDate = record.ReturnDate!.Value,
+            }, cancellationToken);
+
+            //return response
 
             return new ReturnBookResponseDto
             {
