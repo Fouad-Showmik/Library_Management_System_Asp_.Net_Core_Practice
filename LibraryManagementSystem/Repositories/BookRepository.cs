@@ -43,7 +43,7 @@ namespace LibraryManagementSystem.Repositories
 
         public async Task<List<Book>> GetAllBooks()
         {
-            return await _context.Books.ToListAsync();
+            return await _context.Books.Include(b => b.Author).Include(b => b.Category).ToListAsync();
         }
 
         public async Task<Book?> GetBookById(int id)

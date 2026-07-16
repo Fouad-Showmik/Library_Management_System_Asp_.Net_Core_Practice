@@ -2,6 +2,7 @@ using LibraryManagementSystem.Data;
 using LibraryManagementSystem.Extensions;
 using LibraryManagementSystem.Repositories;
 using LibraryManagementSystem.Repositories.Interfaces;
+using LibraryManagementSystem.Search.Services;
 using LibraryManagementSystem.Stratergies.LateFee;
 using Microsoft.EntityFrameworkCore;
 
@@ -23,9 +24,16 @@ builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(Progr
 
 builder.Services.AddScoped<LateFeeStratergyFactory>();
 
-builder.Services.AddMessaging(builder.Configuration); 
+builder.Services.AddMessaging(builder.Configuration);
+builder.Services.AddElasticSearch(builder.Configuration);
 
 var app = builder.Build();
+
+using(var scope = app.Services.CreateScope())
+{
+    var syncService = scope.ServiceProvider.GetRequiredService<ElasticSearchSyncService>();
+    await syncService.SyncAllBooksAsync();
+}
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

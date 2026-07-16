@@ -16,6 +16,25 @@ services:
       timeout: 5s
       retries: 5
 
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:9.0.0
+    container_name: library-elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false # disable auth
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m #memory limit
+    ports:
+      - "9200:9200" 
+    volumes:
+      - elasticsearch-data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9200"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
 volumes:
   rabbitmq-data:
+    driver: local
+  elasticsearch-data:
     driver: local

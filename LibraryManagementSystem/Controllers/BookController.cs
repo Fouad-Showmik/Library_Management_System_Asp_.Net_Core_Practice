@@ -1,5 +1,6 @@
 ﻿using LibraryManagementSystem.CQRS.Books.Commands;
 using LibraryManagementSystem.CQRS.Books.Queries;
+using LibraryManagementSystem.CQRS.Search.Queries;
 using LibraryManagementSystem.Data;
 using LibraryManagementSystem.Models;
 using LibraryManagementSystem.Models.Entities;
@@ -65,6 +66,21 @@ namespace LibraryManagementSystem.Controllers
             var book = await _mediator.Send(new DeleteBookCommnad(id));
             if(book is null) return NotFound(); 
             return Ok(book);
+        }
+
+        [HttpGet("search")]
+
+        public async Task<IActionResult> Search([FromQuery] string term)
+        {
+            if (string.IsNullOrWhiteSpace(term))
+                return BadRequest("Search term cannot be empty!");
+
+            var results = await _mediator.Send(new SearchBooksQuery(term));
+
+            if (!results.Any())
+                return NotFound($"No books found for '{term}'");
+
+            return Ok(results);
         }
     }
 }
