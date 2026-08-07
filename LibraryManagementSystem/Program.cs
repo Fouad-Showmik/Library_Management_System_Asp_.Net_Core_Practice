@@ -1,10 +1,10 @@
 using LibraryManagementSystem.Data;
 using LibraryManagementSystem.Extensions;
-using LibraryManagementSystem.Repositories;
-using LibraryManagementSystem.Repositories.Interfaces;
 using LibraryManagementSystem.Search.Services;
 using LibraryManagementSystem.Stratergies.LateFee;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.OpenApi.Models;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,15 +16,54 @@ builder.Services.AddControllers().AddJsonOptions(options =>
 });
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+
+builder.Services.AddSwaggerGen(c =>
+{
+    c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Type = SecuritySchemeType.ApiKey,
+        Scheme = "Bearer",
+        BearerFormat = "JWT",
+        In = ParameterLocation.Header,
+        Description = "Enter: Bearer {your token}"
+    });
+
+    c.AddSecurityRequirement(new OpenApiSecurityRequirement
+    {
+        {
+            new OpenApiSecurityScheme
+            {
+                Reference = new OpenApiReference
+                {
+                    Type = ReferenceType.SecurityScheme,
+                    Id = "Bearer"
+                }
+            },
+            Array.Empty<string>()
+        }
+    });
+});
+
+// Database
 builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
+// Repositories
 builder.Services.AddRepositories();
+
+//Auth
+builder.Services.AddAuth(builder.Configuration);
+
+//MediatR
 builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(Program).Assembly));
 
+//Stratergy Pattern
 builder.Services.AddScoped<LateFeeStratergyFactory>();
 
+//RabbitMQ
 builder.Services.AddMessaging(builder.Configuration);
+
+//Elastic Search
 builder.Services.AddElasticSearch(builder.Configuration);
 
 var app = builder.Build();
@@ -43,6 +82,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+app.UseAuthentication();
 
 app.UseAuthorization();
 
